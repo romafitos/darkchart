@@ -26,6 +26,7 @@ import { newAudio, ensureAudio, setMuted, playPing, playChime, playStamp, playAl
 import { newInput, attachInput, moveInput, wasPressed, endFrameInput, driveKeyPressed } from './input.js';
 import { setupShot, payoutFor } from './shots.js';
 import { suggestRoute } from './route.js';
+import { drawHelp } from './help.js';
 import { worldBySector } from './data/worlds.js';
 
 // A fresh run: ship at Home Beacon D3, chart empty except home sector.
@@ -42,7 +43,7 @@ export function newState(seed) {
     surfaceWorld: null, rover: null, surfaceStorm: false,
     results: null, lostLog: [], clockSec: 0, muted: false,
     blindArrival: false, minesHit: new Set(), lastBeamHit: -99,
-    banner: null, bannerT: 0,
+    banner: null, bannerT: 0, helpOpen: false, suggestion: null,
   };
   sectorByCode(g, 'D3').charted = true;
   return S;
@@ -105,6 +106,8 @@ function updateChart(S, input, audio) {
     } else banner(S, r.reason);
   }
   if (wasPressed(input, 'j')) { S.view = 'plan'; S.plan = null; }
+  // Help overlay (H), drawn over the chart.
+  if (wasPressed(input, 'h')) S.helpOpen = !S.helpOpen;
   // Route advisor (G): suggest the cheapest next move, drawn in cyan.
   if (wasPressed(input, 'g')) {
     S.suggestion = S.suggestion ? null : suggestRoute(S.g, S, S.ledger);
@@ -323,6 +326,7 @@ function renderFrame(ctx, S, textures, audio) {
   else if (S.view === 'flight') drawSpaceView(ctx, S.g, S, textures, S.clockSec);
   else if (S.view === 'surface') drawSurfaceView(ctx, S.g, S, textures);
   drawHUD(ctx, S.g, S, S.ledger, S.log);
+  if (S.helpOpen) drawHelp(ctx);
   if (S.banner && S.bannerT > 0) {
     ctx.fillStyle = 'rgba(6,13,30,0.9)';
     ctx.fillRect(240, 160, 800, 40);

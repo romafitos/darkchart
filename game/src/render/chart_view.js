@@ -24,7 +24,7 @@ export function drawChartView(ctx, g, st, textures) {
   drawChartGrid(ctx, g);
   drawChartContents(ctx, g, st, textures);
   drawPingRing(ctx, st);
-  drawChartShip(ctx, st);
+  drawChartShip(ctx, g, st);
   drawSuggestedRoute(ctx, st);
   drawChartLabels(ctx, g);
   drawObjectivesPanel(ctx, g, st);
@@ -138,12 +138,12 @@ function drawChartGrid(ctx, g) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  // Column / row labels.
+  // Column labels go BELOW the grid: the rule strip owns the space above it.
   ctx.fillStyle = '#E8C86A';
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'center';
   for (let c = 0; c < 8; c++)
-    ctx.fillText(String.fromCharCode(65 + c), CHART.x + c * cw + cw / 2, CHART.y - 8);
+    ctx.fillText(String.fromCharCode(65 + c), CHART.x + c * cw + cw / 2, CHART.y + CHART.h + 16);
   ctx.textAlign = 'left';
   for (let r = 0; r < 6; r++)
     ctx.fillText(String(r + 1), CHART.x - 18, CHART.y + r * ch + ch / 2 + 5);
@@ -205,7 +205,7 @@ function drawPingRing(ctx, st) {
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(r.cx, r.cy, radius * 0.7, 0, Math.PI * 2); ctx.stroke();
 }
-function drawChartShip(ctx, st) {
+function drawChartShip(ctx, g, st) {
   const r = sectorRect(st.shipSector);
   ctx.save();
   ctx.translate(r.cx, r.cy);
@@ -215,17 +215,19 @@ function drawChartShip(ctx, st) {
   ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-6, 0); ctx.lineTo(-10, 8);
   ctx.closePath(); ctx.fill();
   ctx.restore();
-  ctx.fillStyle = '#E8C86A';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('SURVEYOR', r.cx, r.cy + 46);
+  // Label the ship only when its sector has no world name to collide with.
+  const sec = sectorByCode(g, st.shipSector);
+  if (!sec || !sec.world) {
+    ctx.fillStyle = '#E8C86A';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SURVEYOR', r.cx, r.cy + 46);
+  }
 }
 function drawChartLabels(ctx, g) {
   ctx.fillStyle = '#E8C86A';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('SECTOR CHART — 48 SECTORS', CHART.x, CHART.y + CHART.h + 24);
-  ctx.fillStyle = 'rgba(242,234,216,0.7)';
-  ctx.fillText('P ping · J jump planner · F file at beacon · 1-6 drive modes',
-    CHART.x, CHART.y + CHART.h + 44);
+  ctx.fillText('SECTOR CHART — 48 SECTORS  ·  P ping · J jump planner · F file at beacon · 1-6 drive modes',
+    CHART.x, CHART.y + CHART.h + 38);
 }

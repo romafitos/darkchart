@@ -43,6 +43,13 @@ step — plain canvas, seeded universe, WebAudio synth. Keyboard and mouse.
 - Arrows / WASD — thrust and turn the ship, drive the rover.
 - `P` — ping. `J` — jump planner. `Enter` — commit jump / land.
 - `1–6` — switch drive mode. `F` — file chart at a beacon. `M` — mute.
+- `G` — route advisor. `H` — help overlay. `T` — tether home (TETHER mode).
+
+## Counts (all verified in code)
+
+48 sectors · 24 worlds (6 kinds × 4) · 12 relics · 8 hazards ·
+6 drive modes · 3 endings · 3 beacons. The galaxy builder throws on any
+count mismatch, so the title line, the HUD and the log can never disagree.
 
 ## Build
 

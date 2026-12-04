@@ -14,6 +14,7 @@ import { newShip } from './ship.js';
 import { newRover } from './rover.js';
 import { planJump } from './jump.js';
 import { worldById } from './data/worlds.js';
+import { resultsData } from './endings.js';
 
 // Payout for sampling a world: base x blind x outer-ring. Same formula
 // as the live game (see main.js sampleWorld).
@@ -25,12 +26,12 @@ export function payoutFor(g, world, blind) {
   return Math.round(p);
 }
 // The 28 charted sectors for shots 2-3: rings 0-2 minus F2 (kept unmapped
-// so the planner can show the blind x2 jump), plus G2, G3, C5, H2.
+// so the planner can show the blind x2 jump), plus G1, G2, G3, H2.
 function chart28(g) {
   const codes = g.sectors
     .filter((s) => s.ring <= 2 && s.code !== 'F2')
     .map((s) => s.code);
-  for (const c of ['G2', 'G3', 'C5', 'H2']) codes.push(c);
+  for (const c of ['G2', 'G3', 'G1', 'H2']) codes.push(c);
   for (const c of codes) sectorByCode(g, c).charted = true;
   return codes.length; // 28
 }
@@ -71,6 +72,7 @@ export function setupShot3(S) {
   S.ledger.fuel = 44; S.ledger.energy = 28; S.ledger.credits = 289;
   logWorlds(S, [1, 2, 3, 4, 6, 7, 9, 10, 13, 15, 16, 17, 5, 18], 49);
   S.ledger.credits = S.log.reduce((s, e) => s + e.payout, 0);
+  const world = worldById(S.g.worlds, 5);
   S.surfaceWorld = world;
   S.rover = newRover(world);
   S.rover.x = 1680; S.rover.sampled = true; S.rover.sampleT = CFG.SAMPLE_HOLD;
@@ -106,6 +108,9 @@ export function setupShot4(S) {
   for (const d of S.g.drives.slice(0, 4)) { d.unlocked = true; }
   S.g.drives[0].active = true;
   S.ledger.credits = S.log.reduce((s, e) => s + e.payout, 0);
+  S.ledger.jumps = 31; S.ledger.pings = 14; S.ledger.refuels = 3;
+  S.results = resultsData(S.g, S, S.ledger, S.log,
+    { ending: 'CARTOGRAPHER', detail: 'CHART 100% FILED' }, null);
   S.view = 'results';
 }
 // Dispatch: build the scripted state for shot n (1-4).

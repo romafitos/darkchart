@@ -93,8 +93,23 @@ function drawDecisionPanel(ctx, g, st, plan) {
     ctx.fillText(label, x + 24, ry);
     ctx.fillStyle = bad ? '#FF5A4E' : '#F2EAD8';
     ctx.font = 'bold 20px sans-serif';
-    ctx.fillText(value, x + 160, ry);
-    ry += 46;
+    // Long values (RISK lists) wrap inside the panel instead of overflowing.
+    const maxW = x + w - 24 - (x + 160);
+    if (ctx.measureText(value).width <= maxW) {
+      ctx.fillText(value, x + 160, ry);
+      ry += 46;
+    } else {
+      const words = value.split(' ');
+      let line = '', ly = ry;
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x + 160, ly); ly += 24; line = word;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line, x + 160, ly);
+      ry = ly + 46;
+    }
   }
   if (plan.fold) {
     ctx.fillStyle = '#7FD4FF';

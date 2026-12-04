@@ -21,10 +21,11 @@ function drawSurfaceSky(ctx, g, world) {
   grad.addColorStop(1, world.kind === 'lava' ? '#3a1408' : '#0A1428');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1280, 420);
-  // Two moons, seeded positions — the same world always shows the same sky.
+  // Two moons, seeded positions — kept below the HUD/rule strip (y 150-280)
+  // so they never cover the top text, and above the horizon (420).
   const rng = rngAt(g.seed, world.id, 99);
   for (let i = 0; i < 2; i++) {
-    const mx = 180 + rng() * 900, my = 60 + rng() * 120, mr = 22 + rng() * 26;
+    const mx = 180 + rng() * 900, my = 150 + rng() * 110, mr = 22 + rng() * 26;
     ctx.fillStyle = 'rgba(242,234,216,0.9)';
     ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(10,20,40,0.25)';
@@ -155,11 +156,12 @@ function drawRover(ctx, rover) {
   ctx.restore();
 }
 function drawSurfaceCaption(ctx, world, st) {
+  // Bottom-left, over the dark ground — never under the HUD band.
   ctx.fillStyle = '#F2EAD8';
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(world.name.toUpperCase() + ' — ' + world.kind.toUpperCase()
-    + ' · ' + world.text, 40, 40);
+    + ' · ' + world.text, 40, 660);
   ctx.textAlign = 'right';
   ctx.fillText('HOLD SPACE AT THE SITE TO SAMPLE · ESC TO LIFT OFF', 1240, 690);
 }

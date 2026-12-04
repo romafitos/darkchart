@@ -34,7 +34,7 @@ function drawResultsHeader(ctx, r) {
   ctx.fillRect(240, 140, 800, 1);
 }
 function drawDiscoveryTable(ctx, r) {
-  const x = 200, y0 = 168, rowH = 24, maxRows = 14;
+  const x = 200, y0 = 168, rowH = 24, maxRows = 12;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#E8C86A';
   ctx.font = 'bold 16px sans-serif';
